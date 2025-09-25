@@ -34,6 +34,9 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/register").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/auth/set-password").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/activate").permitAll()
                         .requestMatchers(HttpMethod.GET, "/public/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/user/**").hasAnyRole("OPERATORE", "ADMIN")
@@ -57,8 +60,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/etichette").hasAnyRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/etichette/**").hasAnyRole("ADMIN")
 
-                        .requestMatchers(HttpMethod.POST, "/operatori").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/operatori/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/operatori").hasAnyRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/operatori/**").hasAnyRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/operatori").hasAnyRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/operatori/**").hasAnyRole("ADMIN")
 

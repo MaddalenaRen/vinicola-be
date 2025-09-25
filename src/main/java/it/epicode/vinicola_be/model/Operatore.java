@@ -8,19 +8,17 @@ import java.util.List;
 
 @Data
 @Entity
-public class Operatore {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+@DiscriminatorValue("OPERATORE")
+public class Operatore extends Utente {
 
     private String nome;
     private String cognome;
     private String reparto;
-    private String numeroTelefono;
 
-    @OneToOne
-    @JoinColumn(name = "utente_id")
-    private Utente utente;
+
+//    @OneToOne
+//    @JoinColumn(name = "utente_id")
+//    private Utente utente;
 
     @OneToMany(mappedBy = "operatore")
     private List<FaseProduzione> fasiGestite;

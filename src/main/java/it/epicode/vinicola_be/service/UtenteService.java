@@ -29,12 +29,8 @@ public class UtenteService {
 
     public Utente saveUtente(UtenteDto utenteDto){
         Utente utente = new Utente();
-
-
         utente.setEmail(utenteDto.getEmail());
         utente.setPassword(passwordEncoder.encode(utenteDto.getPassword()));
-
-
         Ruolo ruolo = utenteDto.getRuolo() != null ? utenteDto.getRuolo() : Ruolo.ADMIN;
         utente.setRuolo(ruolo);
 

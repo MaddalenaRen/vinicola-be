@@ -12,11 +12,13 @@ import java.util.List;
 
 @Data
 @Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipo_utente")
 public class Utente implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
 
     @Column(unique = true, nullable = false)
     private String email;
@@ -29,8 +31,16 @@ public class Utente implements UserDetails {
     @Enumerated(EnumType.STRING)
     private Ruolo ruolo;
 
-    @OneToOne(mappedBy = "utente", cascade = CascadeType.ALL)
-    private Operatore operatore;
+//    @OneToOne(mappedBy = "utente", cascade = CascadeType.ALL)
+//    private Operatore operatore;
+
+    //nuovo campo per gestire il token di attivazione
+    @Column(name = "activation_token")
+    private String activationToken;
+
+    //nuovo campo per sapere se l’utente è attivo
+    @Column(name = "attivo")
+    private Boolean attivo = false;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -64,8 +74,10 @@ public class Utente implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        //flag attivo per decidere se l’utente è abilitato
+        return Boolean.TRUE.equals(attivo);
     }
 }
+
 
 

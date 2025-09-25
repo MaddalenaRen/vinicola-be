@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 public class AuthService {
 
     @Autowired
-    private UtenteRepository userRepository;
+    private UtenteRepository utenteRepository;
 
     @Autowired
     private JwtTool jwtTool;
@@ -25,7 +25,7 @@ public class AuthService {
 
         System.out.println("Tentativo login con email: " + loginDto.getEmail());
         System.out.println("Tentativo login con password: " + loginDto.getPassword());
-        Utente utente = userRepository.findByEmail(loginDto.getEmail())
+        Utente utente = utenteRepository.findByEmail(loginDto.getEmail())
                 .orElseThrow(() -> new NotFoundException("Utente con email: " + loginDto.getEmail() + " non trovato"));
 
         System.out.println("Login tentato con: " + loginDto.getEmail() + " / " + loginDto.getPassword());
@@ -38,5 +38,32 @@ public class AuthService {
         } else {
             throw new NotFoundException("Utente con questa email/password non trovati");
         }
+    }
+
+//    public String activateUser(String token, String password) {
+//        Utente utente = utenteRepository.findByActivationToken(token)
+//                .orElseThrow(() -> new NotFoundException("Token non valido o scaduto"));
+//
+//        utente.setPassword(passwordEncoder.encode(password));
+//        utente.setAttivo(true);
+//        utente.setActivationToken(null);
+//        utenteRepository.save(utente);
+//
+//        return "Account attivato con successo!";
+//    }
+
+    public void setPassword(String token, String newPassword) {
+        Utente utente = utenteRepository.findByActivationToken(token)
+                .orElseThrow(() -> new NotFoundException("Token non valido o scaduto"));
+
+        if (Boolean.TRUE.equals(utente.getAttivo())) {
+            throw new IllegalStateException("Utente già attivato");
+        }
+
+        utente.setPassword(passwordEncoder.encode(newPassword));
+        utente.setAttivo(true);
+        utente.setActivationToken(null);
+
+        utenteRepository.save(utente);
     }
 }

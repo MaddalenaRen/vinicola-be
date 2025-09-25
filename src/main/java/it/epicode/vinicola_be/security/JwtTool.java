@@ -7,6 +7,7 @@ import it.epicode.vinicola_be.model.Utente;
 import it.epicode.vinicola_be.service.UtenteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
@@ -23,8 +24,11 @@ public class JwtTool {
 
     public String createToken(Utente utente){
 
-        return Jwts.builder().issuedAt(new Date()).expiration(new Date(System.currentTimeMillis()+durata))
-                .subject(utente.getId()+"").signWith(Keys.hmacShaKeyFor(chiaveSegreta.getBytes()))
+        return Jwts.builder().subject(utente.getId() + "").claim("authorities", utente.getAuthorities()
+                        .stream().map(GrantedAuthority::getAuthority).toList())
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis()+durata))
+                .signWith(Keys.hmacShaKeyFor(chiaveSegreta.getBytes()))
                 .compact();
 
     }

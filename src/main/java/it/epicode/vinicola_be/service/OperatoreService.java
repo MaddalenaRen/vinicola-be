@@ -1,11 +1,14 @@
 package it.epicode.vinicola_be.service;
 
 import it.epicode.vinicola_be.dto.OperatoreDto;
+import it.epicode.vinicola_be.enumeration.Ruolo;
 import it.epicode.vinicola_be.exception.NotFoundException;
 import it.epicode.vinicola_be.model.FaseProduzione;
 import it.epicode.vinicola_be.model.Operatore;
 import it.epicode.vinicola_be.model.Ordine;
+import it.epicode.vinicola_be.model.Utente;
 import it.epicode.vinicola_be.repository.OperatoreRepository;
+import it.epicode.vinicola_be.repository.UtenteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -15,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class OperatoreService {
@@ -22,17 +26,45 @@ public class OperatoreService {
     @Autowired
     private OperatoreRepository operatoreRepository;
 
+    @Autowired
+    private UtenteRepository utenteRepository;
+
+    @Autowired
+    private MailService mailService;
+
     public Operatore saveOperatore(OperatoreDto operatoreDto){
         Operatore operatore = new Operatore();
         operatore.setNome(operatoreDto.getNome());
         operatore.setCognome(operatoreDto.getCognome());
         operatore.setReparto(operatoreDto.getReparto());
         operatore.setNumeroTelefono(operatoreDto.getNumeroTelefono());
+
+        operatore.setRuolo(Ruolo.OPERATORE);
+        operatore.setEmail(operatoreDto.getEmail());
+//        operatore.setPassword(operatoreDto.getPassword());
+
         operatore.setFasiGestite(new ArrayList<>());
         operatore.setOrdiniGestiti(new ArrayList<>());
 
-        return operatoreRepository.save(operatore);
+        String token = UUID.randomUUID().toString();
+        if(operatoreDto.getPassword() == null){
+            operatore.setPassword(UUID.randomUUID().toString());
+        }
+        operatore.setActivationToken(token);
+        operatore.setAttivo(false);
+
+        utenteRepository.save(operatore);
+
+        mailService.sendActivationMail(
+                operatore.getEmail(),
+                operatore.getNome(),
+                token
+        );
+
+
+        return operatore;
     }
+
 
     public Page<Operatore> searchByNome(String nome, int page, int size, String sortBy) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy));
@@ -55,6 +87,7 @@ public class OperatoreService {
         operatoreDaAggiornare.setCognome(operatoreDto.getCognome());
         operatoreDaAggiornare.setReparto(operatoreDto.getReparto());
         operatoreDaAggiornare.setNumeroTelefono(operatoreDto.getNumeroTelefono());
+        operatoreDaAggiornare.setEmail(operatoreDto.getEmail());
 
         return operatoreRepository.save(operatoreDaAggiornare);
     }
