@@ -33,3 +33,6 @@ public class Etichetta {
     private List<Ordine> ordini;
 
 }
+
+
+

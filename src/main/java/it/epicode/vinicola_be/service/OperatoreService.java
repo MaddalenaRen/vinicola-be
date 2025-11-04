@@ -32,6 +32,11 @@ public class OperatoreService {
     @Autowired
     private MailService mailService;
 
+
+    private void setOperatoreRepository(OperatoreRepository operatoreRepository){
+        this.operatoreRepository=operatoreRepository;
+    }
+
     public Operatore saveOperatore(OperatoreDto operatoreDto){
         Operatore operatore = new Operatore();
         operatore.setNome(operatoreDto.getNome());
